@@ -1,3 +1,4 @@
+
 FROM node:22-bookworm-slim AS frontend
 
 WORKDIR /app
@@ -14,6 +15,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         libcurl4-openssl-dev \
         libicu-dev \
+        libonig-dev \
         libpq-dev \
         libsqlite3-dev \
         libzip-dev \
@@ -33,6 +35,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
 COPY . .
+
 COPY --from=frontend /app/public/build ./public/build
 
 RUN composer install \
@@ -42,8 +45,6 @@ RUN composer install \
         --prefer-dist \
         --optimize-autoloader \
     && a2enmod rewrite headers \
-    && a2dissite 000-default \
-    && a2ensite 000-default \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rwX storage bootstrap/cache
 
@@ -58,4 +59,5 @@ ENV APP_ENV=production \
     PORT=10000
 
 ENTRYPOINT ["/usr/local/bin/render-entrypoint"]
+
 CMD ["apache2-foreground"]
