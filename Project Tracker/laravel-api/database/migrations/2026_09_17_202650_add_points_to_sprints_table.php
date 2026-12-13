@@ -24,12 +24,14 @@ return new class extends Migration
         Schema::table('sprints', function (Blueprint $table) {
             $columns = [];
 
+            if (Schema::hasColumn('sprints', 'total_points')) {
+                $columns[] = 'total_points';
+            }
+
             if (Schema::hasColumn('sprints', 'completed_points')) {
                 $columns[] = 'completed_points';
             }
 
-            // total_points may have been created by the original
-            // create_sprints_table migration, so don't remove it here.
             if (! empty($columns)) {
                 $table->dropColumn($columns);
             }
